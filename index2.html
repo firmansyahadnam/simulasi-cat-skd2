@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Latihan SKD - Upload PDF Soal & Kunci</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 20px; }
+    h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; }
+    input[type="file"], select, textarea {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.92rem;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; align-items: center; }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #0f172a;
+    }
+    button.secondary { background: #334155; color: var(--text); }
+    button.ok { background: var(--ok); color: #052e16; }
+    button.danger { background: var(--err); color: #fff; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+    .opsi { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .opsi label {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 400;
+    }
+    .opsi input { margin-top: 3px; }
+    .nav-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .nav-btn {
+      width: 38px; height: 38px; padding: 0;
+      background: #0f172a; color: var(--text); border: 1px solid var(--border);
+    }
+    .nav-btn.done { background: #14532d; border-color: var(--ok); }
+    .nav-btn.active { outline: 2px solid var(--accent); }
+    .hidden { display: none; }
+    .status { margin-top: 10px; font-size: 0.9rem; color: var(--warn); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Latihan SKD CPNS (Upload PDF Soal & Kunci)</h1>
+    <div class="muted">Semua proses berjalan di browser Anda. Bank soal tersimpan otomatis di <code>localStorage</code>.</div>
+
+    <div class="card" id="panelImport">
+      <div class="row" style="justify-content:space-between;margin-top:0">
+        <span class="badge">Bank Soal Tersimpan: <strong id="countBank">0</strong> soal</span>
+        <div class="row" style="margin:0">
+          <button class="ok" id="btnMulai">Mulai Latihan</button>
+          <button class="danger" id="btnResetBank">Hapus Bank Soal</button>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:14px">
+        <div>
+          <label for="pdfSoal">1. Upload PDF Soal</label>
+          <input type="file" id="pdfSoal" accept="application/pdf" />
+        </div>
+        <div>
+          <label for="pdfKunci">2. Upload PDF Kunci Jawaban (Opsional)</label>
+          <input type="file" id="pdfKunci" accept="application/pdf" />
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:12px">
+        <div>
+          <label for="defaultKategori">Kategori Default Soal</label>
+          <select id="defaultKategori">
+            <option value="TWK">TWK</option>
+            <option value="TIU">TIU</option>
+            <option value="TKP">TKP</option>
+          </select>
+        </div>
+        <div>
+          <label for="durasiMenit">Durasi Ujian (Menit)</label>
+          <select id="durasiMenit">
+            <option value="30">30 Menit</option>
+            <option value="60">60 Menit</option>
+            <option value="110" selected>
